@@ -32,6 +32,10 @@ SRC=/build
 
 echo "### alpine `cat /etc/alpine-release` `uname -m`: building mosquitto $VERSION"
 
+# The image's packages are as old as the image: upgrade them first, so musl, OpenSSL and cJSON are
+# the newest of the pinned Alpine branch (the daily auto-release check compares exactly those with
+# the latest release and rebuilds when one is newer).
+apk upgrade --no-cache >/dev/null
 apk add --no-cache build-base linux-headers openssl-dev cjson-dev curl >/dev/null
 
 mkdir -p $SRC $STAGE
@@ -122,7 +126,15 @@ awk -v want=" musl libssl3 libcrypto3 cjson " '
     END { printf "\n]\n" }
 ' /lib/apk/db/installed > /out/packages.json
 
-echo "alpine=`cat /etc/alpine-release`" > /out/build.env
+# what this build ships, for the versions file and the release body (full Alpine package versions,
+# so the auto-release check sees a package revision as well)
+{
+    echo "alpine=`cat /etc/alpine-release`"
+    for p in musl libssl3 libcrypto3 cjson; do
+        echo "pkg_$p=`apk info -e -v $p 2>/dev/null | sed "s/^$p-//"`"
+    done
+} > /out/build.env
+cat /out/build.env
 
 if [ -n "$OWNER" ]; then
     chown -R "$OWNER" /out

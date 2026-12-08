@@ -100,6 +100,8 @@ if [ -n "$VERSIONS_FILE" ]; then
 [OpenSSL](https://www.openssl.org/) | ${PKG_LIBCRYPTO3%%-r*}
 [cJSON](https://github.com/DaveGamble/cJSON) | ${PKG_CJSON%%-r*}
 [musl](https://musl.libc.org/) | ${PKG_MUSL%%-r*}
+
+<!-- packages: mosquitto=$MOSQUITTO_VERSION alpine=$ALPINE_VERSION musl=$PKG_MUSL libssl3=$PKG_LIBSSL3 libcrypto3=$PKG_LIBCRYPTO3 cjson=$PKG_CJSON -->
 EOL
 else
     echo "Mosquitto | ${VERSION_ADDON%%+*}" >>RELEASE_BODY.md
