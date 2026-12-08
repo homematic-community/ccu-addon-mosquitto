@@ -32,11 +32,11 @@ jobs:
 
       - name: JavaScript syntax
         run: |
-          for f in addon_files/mosquitto/www/js/script.js build_licenses.js update_versions.js test/*.js test/lib/*.js; do
+          for f in addon_files/mosquitto/www/js/script.js build_licenses.js update_versions.js upstream.js upstream_versions.js test/*.js test/lib/*.js; do
             node --check "$f"
           done
 
-      - name: Unit tests (mosquitto.conf parser, manifest)
+      - name: Unit tests (mosquitto.conf parser, manifest, the upstream and release checks)
         run: npm run test:unit
 
   build:

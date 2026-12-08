@@ -13,8 +13,9 @@
     "build:aarch64": "./build_addon.sh aarch64",
     "build:x86_64": "./build_addon.sh x86_64",
     "update:versions": "node update_versions.js",
+    "upstream:versions": "node upstream_versions.js",
     "test": "npm run test:unit && npm run test:e2e && npm run test:tls && npm run test:webui",
-    "test:unit": "node --test test/parser.test.js test/manifest.test.js",
+    "test:unit": "node --test test/parser.test.js test/manifest.test.js test/upstream.test.js",
     "test:e2e": "node --test --test-timeout=300000 test/e2e.test.js",
     "test:tls": "node --test --test-timeout=900000 test/tls.test.js",
     "test:webui": "node --test --test-timeout=600000 test/webui.test.js"

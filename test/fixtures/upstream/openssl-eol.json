@@ -1,0 +1,67 @@
+{
+ "result": {
+  "name": "openssl",
+  "releases": [
+   {
+    "name": "4.1",
+    "label": "4.1",
+    "isLts": false,
+    "isEol": false,
+    "eolFrom": "2027-11-23",
+    "latest": {
+     "name": "4.1.1",
+     "date": "2026-12-01",
+     "link": "https://github.com/openssl/openssl/blob/master/CHANGES.md#openssl-41"
+    }
+   },
+   {
+    "name": "4.0",
+    "label": "4.0",
+    "isLts": false,
+    "isEol": false,
+    "eolFrom": "2027-05-14",
+    "latest": {
+     "name": "4.0.4",
+     "date": "2026-12-01",
+     "link": "https://github.com/openssl/openssl/blob/master/CHANGES.md#openssl-40"
+    }
+   },
+   {
+    "name": "3.6",
+    "label": "3.6",
+    "isLts": false,
+    "isEol": true,
+    "eolFrom": "2026-11-01",
+    "latest": {
+     "name": "3.6.5",
+     "date": "2026-09-29",
+     "link": "https://github.com/openssl/openssl/blob/master/CHANGES.md#openssl-36"
+    }
+   },
+   {
+    "name": "3.5",
+    "label": "3.5 (LTS)",
+    "isLts": true,
+    "isEol": false,
+    "eolFrom": "2030-04-08",
+    "latest": {
+     "name": "3.5.10",
+     "date": "2026-12-01",
+     "link": "https://github.com/openssl/openssl/blob/master/CHANGES.md#openssl-35"
+    }
+   },
+   {
+    "name": "3.0",
+    "label": "3.0 (LTS)",
+    "isLts": true,
+    "isEol": true,
+    "eolFrom": "2026-09-07",
+    "latest": {
+     "name": "3.0.22",
+     "date": "2026-08-25",
+     "link": "https://openssl-library.org/news/openssl-3.0-notes/index.html"
+    }
+   }
+  ]
+ }
+}

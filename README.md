@@ -3,6 +3,7 @@
 [![Current Release](https://img.shields.io/github/release/homematic-community/ccu-addon-mosquitto.svg?colorB=4cc61e)](https://github.com/homematic-community/ccu-addon-mosquitto/releases/latest)
 [![Github Releases](https://img.shields.io/github/downloads/homematic-community/ccu-addon-mosquitto/total.svg)](https://github.com/homematic-community/ccu-addon-mosquitto/releases)
 [![ci](https://github.com/homematic-community/ccu-addon-mosquitto/actions/workflows/ci.yml/badge.svg)](https://github.com/homematic-community/ccu-addon-mosquitto/actions/workflows/ci.yml)
+[![upstream versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fhomematic-community.github.io%2Fccu-addon-mosquitto%2Fbadge.json)](https://homematic-community.github.io/ccu-addon-mosquitto/)
 
 Der MQTT-Broker [Mosquitto](https://mosquitto.org/) als Addon für die
 [Homematic CCU3](https://www.homematic-ip.com/produkte/detail/smart-home-zentrale-ccu3.html),
@@ -210,6 +211,17 @@ Die Addon-Version ist `<Mosquitto-Version>+<Paketnummer>`: `2.1.2+0` ist das ers
 Mosquitto 2.1.2, `2.1.2+1` eine Änderung am Addon mit demselben Mosquitto. Ein GitHub-Workflow prüft
 täglich auf neue Mosquitto-Releases, baut die Pakete, testet sie und veröffentlicht das Release.
 
+Die mitgelieferten Bibliotheken musl, OpenSSL und cJSON stammen aus einem Alpine-Linux-Zweig mit
+Sicherheitsupdates (derzeit 3.22, OpenSSL aus der LTS-Linie 3.5). Jeder Build bringt sie auf den
+neuesten Stand dieses Zweigs, und derselbe tägliche Workflow vergleicht sie mit dem neuesten Release:
+Ist eine neuere Version erschienen (etwa ein OpenSSL-Sicherheitsupdate), wird das Paket mit derselben
+Mosquitto-Version neu gebaut (`+1`). Vor jedem Release laufen die End-to-End-Tests, darunter TLS mit
+echter Zertifikatsprüfung über die mitgelieferten Kommandozeilenwerkzeuge auf allen drei
+Architekturen. Die Seite [Upstream-Versionen](https://homematic-community.github.io/ccu-addon-mosquitto/)
+zeigt täglich, was das neueste Release enthält, was upstream verfügbar ist und wie lange der
+Alpine-Zweig und die OpenSSL-Linie unterstützt werden; der Wechsel auf einen neuen Alpine-Zweig wird
+dort drei Monate vor dem Support-Ende angekündigt und von Hand vorgenommen.
+
 ## Entwicklung
 
 [BUILD.md](BUILD.md) beschreibt den Build (Mosquitto wird in Alpine-Containern aus dem Quelltext
@@ -236,7 +248,15 @@ update) is reached from the same place. `etc/mosquitto.conf` can also be edited 
 keeps lines it does not manage. A UI for the ACL file or the Dynamic Security plugin is out of
 scope – [she](https://github.com/hobbyquaker/she) manages Mosquitto users, roles and ACLs.
 Versions are `<mosquitto version>+<package build>`; a new package is released automatically for
-every Mosquitto release.
+every Mosquitto release. The bundled musl, OpenSSL (the 3.5 LTS line) and cJSON come from an Alpine
+Linux branch that receives security updates (currently 3.22); every build takes that branch's newest
+packages, and the same daily workflow rebuilds the package with the same Mosquitto (`+1`) when a newer
+one appears, e.g. an OpenSSL security fix. Every release first passes the end-to-end tests, including
+TLS with real certificate checks through the bundled command-line clients on all three
+architectures. The [upstream versions](https://homematic-community.github.io/ccu-addon-mosquitto/en.html)
+page shows daily what the latest release ships, what upstream offers and how long the Alpine branch
+and the OpenSSL line are supported; a switch to a newer Alpine branch is announced there three
+months before the end of support and made by hand.
 
 The same package also runs on [openccu-lite](https://github.com/hobbyquaker/openccu-lite), the
 ReGa-less CCU firmware: the addon only ever asks the ReGa for the settings page's session check,

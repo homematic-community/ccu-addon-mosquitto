@@ -1,0 +1,86 @@
+# Once a day, and after every release: what the latest release ships (Mosquitto, the Alpine branch,
+# musl, OpenSSL, cJSON) against upstream, and how long the Alpine branch and the OpenSSL line are
+# supported (upstream_versions.js; the rules are in its header). Published on GitHub Pages (source
+# "GitHub Actions"): https://homematic-community.github.io/ccu-addon-mosquitto/ with badge.json for
+# the READMEs' badge - green "up to date", yellow "updates available", grey "check failed".
+#
+# Outdated components and an Alpine branch near its end of support are not a failure: the run is
+# green, the page and the badge say what is due, with a warning annotation each. The run is red only
+# when the check itself fails (upstream unreachable or not parseable - the page then says "check
+# failed") or the deployment does. It only reports: no commit, no release, no issue.
+#
+# The auto-release and build-release workflows dispatch this after a release (a release created with
+# GITHUB_TOKEN starts no "release" run). A release published by hand does start one; its ref is the
+# tag, which the github-pages environment does not deploy from, so that run only dispatches the
+# report on the default branch.
+name: upstream-versions
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  relay:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Run the report on the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.event.repository.default_branch }}
+        run: gh workflow run upstream-versions.yml -R "$GITHUB_REPOSITORY" --ref "$REF"
+
+  versions:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: The latest release against upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # GitHub's API above the anonymous rate limit
+        run: node upstream_versions.js --site "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-pages-artifact@v3
+        # also after a failed check: the page and the badge then say "check failed"
+        if: ${{ !cancelled() }}
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deployment
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # deploy-pages has been seen to find no artifact right after a successful upload
+      # ("No artifacts named github-pages were found"); one more try after a pause
+      - name: Wait before the retry
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        run: sleep 60
+
+      - id: retry
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        uses: actions/deploy-pages@v4

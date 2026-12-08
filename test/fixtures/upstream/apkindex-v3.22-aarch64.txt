@@ -1,0 +1,114 @@
+C:Q1GezfstdEucRJOUmCRhL+CjjMRiI=
+P:cjson
+V:1.7.19-r0
+A:aarch64
+S:13739
+I:67264
+T:Lighweight JSON parser in C
+U:https://github.com/DaveGamble/cJSON
+L:MIT
+o:cjson
+m:Jakub Jirutka <jakub@jirutka.cz>
+t:1761571125
+c:ec2f6022027809c9f7d9d9d461877db975f9ea9c
+D:so:libc.musl-aarch64.so.1
+p:so:libcjson.so.1=1.7.19
+
+C:Q1uCx6DRMR11FV1rwN/VLYgcLxrMA=
+P:cjson-dev
+V:1.7.19-r0
+A:aarch64
+S:9242
+I:22880
+T:Lighweight JSON parser in C (development files)
+U:https://github.com/DaveGamble/cJSON
+L:MIT
+o:cjson
+m:Jakub Jirutka <jakub@jirutka.cz>
+t:1761571125
+c:ec2f6022027809c9f7d9d9d461877db975f9ea9c
+D:cjson=1.7.19-r0 pkgconfig
+p:pc:libcjson=1.7.19
+
+C:Q1+BqpTHAJHMEYg/R6+SBVURcvkLM=
+P:libcrypto3
+V:3.5.10-r0
+A:aarch64
+S:2294835
+I:5027302
+T:Crypto library from openssl
+U:https://www.openssl.org/
+L:Apache-2.0
+o:openssl
+m:Natanael Copa <ncopa@alpinelinux.org>
+t:1796139520
+c:f8fa79965fd31253ef78cd8b81743935fb50ff5a
+k:100
+D:so:libc.musl-aarch64.so.1
+p:so:libcrypto.so.3=3
+
+C:Q1qbJVmPQ9j1zZbiy8ShN2L6cbqJA=
+P:libssl3
+V:3.5.10-r0
+A:aarch64
+S:375256
+I:868240
+T:SSL shared libraries
+U:https://www.openssl.org/
+L:Apache-2.0
+o:openssl
+m:Natanael Copa <ncopa@alpinelinux.org>
+t:1796139520
+c:f8fa79965fd31253ef78cd8b81743935fb50ff5a
+k:100
+D:libcrypto3=3.5.10-r0 so:libc.musl-aarch64.so.1 so:libcrypto.so.3
+p:so:libssl.so.3=3
+
+C:Q1JAqR2UwijevqCQ0bzOuH0exRjjs=
+P:musl
+V:1.2.5-r13
+A:aarch64
+S:418149
+I:723480
+T:the musl c library (libc) implementation
+U:https://musl.libc.org/
+L:MIT
+o:musl
+m:Natanael Copa <ncopa@alpinelinux.org>
+t:1792598497
+c:ddaf59b84bc6983a37d6e24d2210c2c4791642bb
+p:so:libc.musl-aarch64.so.1=1
+
+C:Q1wzLtRwx336R9kb9jeJsqByYmyjI=
+P:musl-utils
+V:1.2.5-r13
+A:aarch64
+S:16913
+I:202534
+T:the musl c library (libc) implementation
+U:https://musl.libc.org/
+L:MIT AND BSD-2-Clause AND GPL-2.0-or-later
+o:musl
+m:Natanael Copa <ncopa@alpinelinux.org>
+t:1792598497
+c:ddaf59b84bc6983a37d6e24d2210c2c4791642bb
+D:scanelf so:libc.musl-aarch64.so.1
+p:libc-utils=1.2.5-r13 cmd:getconf=1.2.5-r13 cmd:getent=1.2.5-r13 cmd:iconv=1.2.5-r13 cmd:ldconfig=1.2.5-r13 cmd:ldd=1.2.5-r13
+
+C:Q1bOcjZTIx7m9xsgY+L7XBFpZvOQI=
+P:openssl
+V:3.5.10-r0
+A:aarch64
+S:332122
+I:819800
+T:Toolkit for Transport Layer Security (TLS)
+U:https://www.openssl.org/
+L:Apache-2.0
+o:openssl
+m:Natanael Copa <ncopa@alpinelinux.org>
+t:1796139520
+c:f8fa79965fd31253ef78cd8b81743935fb50ff5a
+k:100
+D:libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 so:libc.musl-aarch64.so.1 so:libcrypto.so.3 so:libssl.so.3
+p:openssl3=3.5.10-r0 cmd:openssl=3.5.10-r0
+

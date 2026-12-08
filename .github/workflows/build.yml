@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # dispatches the upstream-versions page after a release
 
     steps:
       - uses: actions/checkout@v5
@@ -78,3 +79,11 @@ jobs:
           bodyFile: RELEASE_BODY.md
           tag: "${{ steps.version.outputs.version }}"
           commit: ${{ github.sha }}
+
+      - name: Refresh the upstream-versions page
+        # a release made with GITHUB_TOKEN starts no "release" workflow run; a dispatch does
+        if: github.ref_type == 'tag'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run upstream-versions.yml --ref master

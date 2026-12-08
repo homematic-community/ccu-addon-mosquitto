@@ -1,0 +1,76 @@
+{
+ "latest_stable": "v3.25",
+ "release_branches": [
+  {
+   "rel_branch": "edge",
+   "eol_date": null,
+   "releases": []
+  },
+  {
+   "rel_branch": "v3.25",
+   "eol_date": "2028-11-01",
+   "releases": [
+    {
+     "version": "3.25.0",
+     "date": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "rel_branch": "v3.24",
+   "eol_date": "2028-06-01",
+   "releases": [
+    {
+     "version": "3.24.4",
+     "date": "2026-11-05"
+    },
+    {
+     "version": "3.24.3",
+     "date": "2026-10-21"
+    }
+   ]
+  },
+  {
+   "rel_branch": "v3.23",
+   "eol_date": "2027-11-01",
+   "releases": [
+    {
+     "version": "3.23.8",
+     "date": "2026-11-05"
+    },
+    {
+     "version": "3.23.7",
+     "date": "2026-10-21"
+    }
+   ]
+  },
+  {
+   "rel_branch": "v3.22",
+   "eol_date": "2027-05-01",
+   "releases": [
+    {
+     "version": "3.22.8",
+     "date": "2026-11-05"
+    },
+    {
+     "version": "3.22.7",
+     "date": "2026-10-21"
+    }
+   ]
+  },
+  {
+   "rel_branch": "v3.21",
+   "eol_date": "2026-11-01",
+   "releases": [
+    {
+     "version": "3.21.10",
+     "date": "2026-11-05"
+    },
+    {
+     "version": "3.21.9",
+     "date": "2026-10-21"
+    }
+   ]
+  }
+ ]
+}
