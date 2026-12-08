@@ -10,8 +10,14 @@ const path = require('node:path');
 const mqtt = require('mqtt');
 
 const DIST = path.resolve(process.env.DIST || path.join(__dirname, '..', '..', 'dist'));
-const PKG = fs.readdirSync(DIST).find(f => /^mosquitto-x86_64-.*\.tar\.gz$/.test(f));
-if (!PKG) throw new Error(`no mosquitto-x86_64-*.tar.gz in ${DIST} (run ./build_addon.sh x86_64 first)`);
+// E2E_ARCH=armv7l|aarch64 runs the container (and the package) of that architecture under QEMU
+// (binfmt); the default is the host's x86_64
+const ARCH = process.env.E2E_ARCH || 'x86_64';
+const PLATFORMS = { x86_64: 'linux/amd64', aarch64: 'linux/arm64', armv7l: 'linux/arm/v7' };
+const PLATFORM = PLATFORMS[ARCH];
+if (!PLATFORM) throw new Error(`E2E_ARCH=${ARCH}: not one of ${Object.keys(PLATFORMS).join(', ')}`);
+const PKG = fs.readdirSync(DIST).find(f => f.startsWith(`mosquitto-${ARCH}-`) && f.endsWith('.tar.gz'));
+if (!PKG) throw new Error(`no mosquitto-${ARCH}-*.tar.gz in ${DIST} (run ./build_addon.sh ${ARCH} first)`);
 
 const HOST = '127.0.0.1';
 const ADDON = '/usr/local/addons/mosquitto';
@@ -36,7 +42,8 @@ async function waitFor(fn, what, timeoutMs = 30000) {
 }
 
 // A container instance: {name, ports} -> helpers bound to it.
-// ports: {mqtt, ws, mqtts, wss, http} host ports to publish (http only for the web UI suite)
+// ports: {mqtt, ws, mqtts, wss, http, mtls, tls13} host ports to publish (http only for the web UI
+// suite; mtls 8885 and tls13 8886 for the TLS suite's extra listeners)
 function container(name, ports) {
     const sh = cmd => docker(['exec', name, 'sh', '-c', cmd]);
     const shOk = cmd => {
@@ -59,13 +66,19 @@ function container(name, ports) {
         // for update_addon and the CGI helpers, curl, openssl, a CCU-style server.pem
         start(extraPackages = []) {
             docker(['rm', '-f', name]);
-            const publish = [['mqtt', 1883], ['ws', 1884], ['mqtts', 8883], ['wss', 8884], ['http', 80]]
+            const publish = [['mqtt', 1883], ['ws', 1884], ['mqtts', 8883], ['wss', 8884], ['http', 80], ['mtls', 8885], ['tls13', 8886]]
                 .filter(([k]) => ports[k]).flatMap(([k, p]) => ['-p', `${HOST}:${ports[k]}:${p}`]);
             // --init: a reaping pid 1, or stopped daemons stay as zombies that pgrep still finds;
             // --privileged: bind mounts for the USB stick tests
-            const r = docker(['run', '-d', '--init', '--privileged', '--platform', 'linux/amd64', '--name', name,
+            // pulled for the platform explicitly: run --platform alone may reuse another architecture's image
+            const pull = docker(['pull', '-q', '--platform', PLATFORM, 'debian:bookworm-slim']);
+            assert.equal(pull.code, 0, `docker pull failed: ${pull.out}`);
+            const r = docker(['run', '-d', '--init', '--privileged', '--platform', PLATFORM, '--name', name,
                 ...publish, '-v', `${DIST}:/dist:ro`, 'debian:bookworm-slim', 'sleep', 'infinity']);
             assert.equal(r.code, 0, `docker run failed: ${r.out}`);
+            // the image of the tag may be another architecture's from an earlier pull (build_addon.sh
+            // has the same trap): the container must really be ours
+            assert.equal(shOk('uname -m').trim(), ARCH, `the container is not ${ARCH} (docker pull --platform ${PLATFORM} debian:bookworm-slim)`);
             shOk(`export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends curl ca-certificates iproute2 procps busybox openssl tcl ${extraPackages.join(' ')} >/dev/null`);
             shOk('mkdir -p /media && mount -t tmpfs tmpfs /media && busybox syslogd -O /var/log/messages && mkdir -p /usr/local/tmp /usr/local/etc/config/rc.d /usr/local/etc/config/addons/www /etc/config && ln -sf /bin/busybox /bin/sh');
             shOk('openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -subj /CN=e2e-ccu -keyout /tmp/ccu.key -out /tmp/ccu.crt 2>/dev/null && cat /tmp/ccu.crt /tmp/ccu.key > /etc/config/server.pem');
@@ -150,4 +163,4 @@ async function publish(url, opts, topic, payload, pubOpts = {}) {
     await new Promise(resolve => c.end(false, resolve));
 }
 
-module.exports = { DIST, PKG, HOST, ADDON, BIN, CONFIG, RC, docker, sleep, waitFor, container, connect, roundtrip, refused, publish };
+module.exports = { DIST, ARCH, PLATFORM, PKG, HOST, ADDON, BIN, CONFIG, RC, docker, sleep, waitFor, container, connect, roundtrip, refused, publish };

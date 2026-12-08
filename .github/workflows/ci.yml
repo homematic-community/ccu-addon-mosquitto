@@ -32,11 +32,11 @@ jobs:
 
       - name: JavaScript syntax
         run: |
-          for f in addon_files/mosquitto/www/js/script.js build_licenses.js update_versions.js test/*.js; do
+          for f in addon_files/mosquitto/www/js/script.js build_licenses.js update_versions.js test/*.js test/lib/*.js; do
             node --check "$f"
           done
 
-      - name: mosquitto.conf parser unit test
+      - name: Unit tests (mosquitto.conf parser, manifest)
         run: npm run test:unit
 
   build:
@@ -88,5 +88,41 @@ jobs:
       - name: End-to-end test (x86_64 package in a Debian container)
         run: npm run test:e2e
 
+      - name: TLS with certificate checks (bundled clients and the mqtt client against a test CA)
+        run: npm run test:tls
+
       - name: Web UI test (settings page and CGIs through lighttpd in the container, headless chromium)
         run: npm run test:webui
+
+  e2e-arm:
+    # the shipped OpenSSL on the ARM packages: install, start, pub/sub and the TLS suite in a
+    # container of that architecture under QEMU
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [armv7l, aarch64]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm,arm64
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: mosquitto-${{ matrix.arch }}
+          path: dist
+
+      - name: Install test dependencies (mqtt client)
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: TLS end to end on ${{ matrix.arch }} (QEMU)
+        env:
+          E2E_ARCH: ${{ matrix.arch }}
+        run: npm run test:tls

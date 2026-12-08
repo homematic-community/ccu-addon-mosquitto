@@ -56,12 +56,15 @@ jobs:
       - name: Build addon packages
         run: ./build.sh
 
-      - name: End-to-end test (x86_64 package)
+      - name: End-to-end tests (x86_64; TLS also on armv7l and aarch64 under QEMU)
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npx playwright install --with-deps chromium
           npm run test:e2e
+          npm run test:tls
           npm run test:webui
+          E2E_ARCH=armv7l npm run test:tls
+          E2E_ARCH=aarch64 npm run test:tls
 
       - name: Create Release
         uses: ncipollo/release-action@v1
